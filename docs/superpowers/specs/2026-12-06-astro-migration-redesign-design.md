@@ -46,7 +46,6 @@ React where it makes sense.
 
 - Rewriting or pruning post content.
 - Comments, search, analytics, newsletter.
-- A light/dark toggle button.
 - Surfacing post series ("Pattern of the Week", "New in C# 7.0") as projects.
   This was floated in a mockup and not picked up.
 - Adding React now. Nothing in this design needs client-side interactivity.
@@ -55,7 +54,8 @@ React where it makes sense.
 
 ## Anti-goals
 
-- Shipping JavaScript to readers for what is a text site.
+- Shipping JavaScript to readers for what is a text site, beyond the one
+  small inline script the theme toggle needs.
 - Breaking inbound links or the Alarm download links, which are referenced
   from outside the site.
 - Depending on a third-party theme again.
@@ -98,7 +98,10 @@ Alarm release posts are two sentences.
 
 - **Small screens:** the sidebar collapses to a compact header with the
   navigation, above the content.
-- **Dark mode:** follows the reader's system setting. No toggle.
+- **Dark mode:** follows the reader's system setting by default, with a
+  toggle in the sidebar to switch. (Toggle requested by Russell after the
+  first build; the choice is remembered in the browser, and toggling back to
+  the system's own theme returns to following the system.)
 - **Previews are cut at build time**, not clamped with CSS, so list pages do
   not carry every post's full text and no script is needed to decide whether
   "Read more" appears. Take leading blocks of the rendered post up to a

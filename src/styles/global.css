@@ -14,8 +14,14 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
+/*
+ * Dark colours apply when the system asks for them, unless the reader has
+ * picked light with the toggle, and whenever the reader has picked dark.
+ * The toggle sets data-theme on <html>; see ThemeScript.astro.
+ */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
     --bg: #12161c;
     --panel: #181d25;
     --border: #2a323e;
@@ -28,10 +34,32 @@
   }
 
   /* Syntax highlighting: swap to the dark theme's colours. */
-  .astro-code,
-  .astro-code span {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
     color: var(--shiki-dark) !important;
   }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #12161c;
+  --panel: #181d25;
+  --border: #2a323e;
+  --text: #dfe4ea;
+  --muted: #9aa6b6;
+  --accent: #8ab8f7;
+  --chip-bg: #202b3b;
+  --chip-text: #b9cdec;
+  --code-bg: #1b212b;
+}
+
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 *,
@@ -133,6 +161,23 @@ img {
   font-weight: 700;
 }
 
+.theme-toggle {
+  margin-top: 1.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
 .content {
   display: flex;
   flex-direction: column;
@@ -193,12 +238,23 @@ footer p {
     font-size: 0.78rem;
   }
 
+  .sidebar {
+    grid-template-columns: auto 1fr auto;
+  }
+
   .sidebar nav {
     grid-column: 1 / -1;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 0 1.1rem;
     margin-top: 0.6rem;
+  }
+
+  /* Top right of the header, beside the name. */
+  .theme-toggle {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    margin-top: 0;
   }
 
   .content {

@@ -79,9 +79,31 @@ describe('site frame', () => {
 
   it('has a 404 page', () => expect(exists('/404.html')).toBe(true));
 
-  it('ships no scripts', () => {
-    const withScripts = htmlFiles().filter((file) => /<script/i.test(readFileSync(file, 'utf8')));
-    expect(withScripts).toEqual([]);
+  it('ships no script files, only the inline theme script', () => {
+    const jsFiles = readdirSync('dist', { recursive: true }).filter((file) => /\.m?js$/.test(String(file)));
+    expect(jsFiles).toEqual([]);
+    for (const file of htmlFiles()) {
+      const html = readFileSync(file, 'utf8');
+      expect(html, file).not.toMatch(/<script[^>]*\ssrc=/i);
+      expect(html.match(/<script/gi)?.length ?? 0, file).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('has a theme toggle that stays hidden until the script enables it', () => {
+    const button = page('/').querySelector('.sidebar button.theme-toggle');
+    expect(button).not.toBeNull();
+    expect(button?.hasAttribute('hidden')).toBe(true);
+    expect(button?.getAttribute('type')).toBe('button');
+  });
+
+  it('styles an explicit theme choice as well as the system setting', () => {
+    const css = readdirSync('dist/_astro')
+      .filter((file) => file.endsWith('.css'))
+      .map((file) => readFileSync(`dist/_astro/${file}`, 'utf8'))
+      .join('');
+    expect(css).toMatch(/\[data-theme=["']?dark["']?\]/);
+    expect(css).toMatch(/:not\(\[data-theme=["']?light["']?\]\)/);
+    expect(css).toContain('prefers-color-scheme:dark');
   });
 });
 

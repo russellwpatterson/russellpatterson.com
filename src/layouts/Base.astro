@@ -1,5 +1,6 @@
 ---
 import Sidebar from '../components/Sidebar.astro';
+import ThemeScript from '../components/ThemeScript.astro';
 import { SITE } from '../lib/site';
 import '../styles/global.css';
 
@@ -25,6 +26,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/index.xml" />
+    <ThemeScript />
     <slot name="head" />
   </head>
   <body>
