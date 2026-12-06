@@ -1,0 +1,17 @@
+---
+import { render } from 'astro:content';
+import { getPosts, postPath, type Post } from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { path: postPath(post).replace(/^\/|\/$/g, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { Content } = await render(post);
+---
+<h1>{post.data.title}</h1>
+<Content />
