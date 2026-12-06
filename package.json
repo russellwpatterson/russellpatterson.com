@@ -21,7 +21,7 @@
     "@types/node": "^26.6.11",
     "node-html-parser": "^9.0.14",
     "remark-parse": "^11.0.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
     "vitest": "^5.1.2",
