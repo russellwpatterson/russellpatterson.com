@@ -1,0 +1,20 @@
+---
+import Redirect from '../../../layouts/Redirect.astro';
+import { legacyPageNumbers, listPageForLegacy, listPath } from '../../../lib/pages';
+import { getPosts } from '../../../lib/posts';
+
+// The old site listed 20 posts per page under /posts/page/N/.
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return legacyPageNumbers(posts.length).map((n) => ({
+    params: { n: String(n) },
+    props: { to: listPath(listPageForLegacy(n)) },
+  }));
+}
+
+interface Props {
+  to: string;
+}
+---
+
+<Redirect to={Astro.props.to} />

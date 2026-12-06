@@ -1,0 +1,23 @@
+---
+import Redirect from '../../../../layouts/Redirect.astro';
+import { categoryPath, categorySlug, groupByCategory } from '../../../../lib/categories';
+import { legacyPageNumbers } from '../../../../lib/pages';
+import { getPosts } from '../../../../lib/posts';
+
+// The old site paged long categories; each category is now a single page.
+export async function getStaticPaths() {
+  const groups = groupByCategory(await getPosts());
+  return [...groups].flatMap(([name, posts]) =>
+    legacyPageNumbers(posts.length).map((n) => ({
+      params: { slug: categorySlug(name), n: String(n) },
+      props: { to: categoryPath(name) },
+    })),
+  );
+}
+
+interface Props {
+  to: string;
+}
+---
+
+<Redirect to={Astro.props.to} />

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { exists, htmlFiles, page } from './dist';
+import { exists, htmlFiles, page, read } from './dist';
 
 describe('post content', () => {
   it('the WCF post keeps its XML', () => {
@@ -163,5 +163,54 @@ describe('categories', () => {
     const chips = page(PART4).querySelectorAll('article a.chip');
     expect(chips.map((chip) => chip.getAttribute('href'))).toEqual(['/categories/c/', '/categories/technical/']);
     expect(page('/').querySelector('main article a.chip')?.getAttribute('href')).toBe('/categories/general/');
+  });
+});
+
+describe('feeds, sitemap and redirects', () => {
+  const postCount = readdirSync('src/content/posts').filter((name) => name.endsWith('.md')).length;
+
+  it('serves the same feed at both addresses, one item per post', () => {
+    const feed = read('/index.xml');
+    expect(read('/posts/index.xml')).toBe(feed);
+    expect(feed.startsWith('<?xml')).toBe(true);
+    expect(feed.match(/<item>/g)).toHaveLength(postCount);
+    expect(feed.indexOf('Site Updates')).toBeLessThan(feed.indexOf('Alarm 3.5.1 Released'));
+  });
+
+  it('keeps special characters in feed titles and absolute links', () => {
+    const feed = read('/index.xml');
+    expect(feed).toContain('<title>New in C# 7.0: Part 4 - Expression-Bodied Members</title>');
+    expect(feed).toContain(`<link>https://russellpatterson.com${PART4}</link>`);
+    expect(feed).toContain(`<guid isPermaLink="true">https://russellpatterson.com${PART4}</guid>`);
+    expect(feed).not.toContain('<description></description>');
+  });
+
+  it('lists every real page in the sitemap, and no redirects', () => {
+    const sitemap = read('/sitemap.xml');
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    for (const path of ['/', '/page/2/', PART4, '/about/', '/categories/', '/categories/c/']) {
+      expect(locs).toContain(`https://russellpatterson.com${path}`);
+    }
+    expect(locs.filter((loc) => loc?.includes('/posts/'))).toEqual([]);
+    expect(new Set(locs).size).toBe(locs.length);
+  });
+
+  it.each([
+    ['/posts/', '/'],
+    ['/posts/page/2/', '/page/3/'],
+    ['/posts/page/4/', '/page/7/'],
+    ['/categories/alarm-3/page/2/', '/categories/alarm-3/'],
+  ])('redirects %s to %s', (from, to) => {
+    const doc = page(from);
+    expect(doc.querySelector('meta[http-equiv="refresh"]')?.getAttribute('content')).toBe(`0; url=${to}`);
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`https://russellpatterson.com${to}`);
+    expect(doc.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
+    expect(doc.querySelector('a')?.getAttribute('href')).toBe(to);
+  });
+
+  it('does not create redirects for old pages that never existed', () => {
+    expect(exists('/posts/page/1/')).toBe(false);
+    expect(exists('/posts/page/5/')).toBe(false);
+    expect(exists('/categories/technical/page/2/')).toBe(false);
   });
 });

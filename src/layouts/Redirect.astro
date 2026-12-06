@@ -1,0 +1,25 @@
+---
+// A static page that sends the browser on to `to`. The host has no
+// server-side redirects, so old addresses are kept alive this way.
+interface Props {
+  /** Site path to send the reader to. */
+  to: string;
+}
+
+const { to } = Astro.props;
+const canonical = new URL(to, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page moved</title>
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body>
+    <p>This page has moved to <a href={to}>{canonical.href}</a>.</p>
+  </body>
+</html>

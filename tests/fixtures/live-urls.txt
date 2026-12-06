@@ -97,5 +97,6 @@
 /posts/page/2/
 /posts/page/3/
 /posts/page/4/
+/sitemap.xml
 /tags/
 /things-i-work-on/

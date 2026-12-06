@@ -1,0 +1,2 @@
+# Live addresses deliberately not carried over. One path per line.
+/tags/

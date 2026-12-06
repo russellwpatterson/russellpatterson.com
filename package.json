@@ -9,9 +9,11 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
-    "check:all": "astro check && astro build && vitest run"
+    "check:urls": "node scripts/check-urls.mjs",
+    "check:all": "astro check && astro build && vitest run && node scripts/check-urls.mjs"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "astro": "^7.4.14"
   },
   "devDependencies": {
