@@ -10,7 +10,7 @@ categories:
 
 I spoke with my sister and dad on Monday night, and they told me that they had to put my dog, Chuckie, to sleep. I say "my dog" in the sense that for the last eight years, I didn't live with him, I didn't feed him, I didn't take him outside when he needed it, but every single time I went home, I was the only person he was concerned with. 
 
-![Chuckie](/media/2014-02-20-18.36.08-225x300.jpg)
+![Chuckie](/media/2014-02-20-18.36.08-660x880.jpg)
 We got Chuckie, a light-brown cocker spaniel, when he was about 2 years old. He was, prior to that point, an outside dog. (This is something that I personally disagree with, to be honest, but I'll save that rant for later.) There were several large dogs that also lived at that old house, and he had to fight for food and water. My mom joked to the woman who lived at the house that, "if you don't want that dog, we'll take him!" A few days later, they gave him to us. We already had another cocker spaniel, Jumanji, and my Dad didn't want more than one, so we gave him to my sister's boyfriend. Chuckie lived there for a couple weeks, until my sister took him. You see, her boyfriend's family grew angry at Chuckie's in-home restrooming, but instead of trying to train him, they kicked him. My sister saw this, and literally put the dog in her car, and left. 
 
 Once she got home with him, we decided to keep him. It was at this point, that Chuckie started to gravitate towards me. 

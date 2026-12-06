@@ -14,73 +14,70 @@ Do you want to know what is actually in that SOAP message that your Windows Comm
 First, there are a couple classes that need to be added to your service project (or a separate project). The first of these is perhaps the most important, which is the message inspector that is used to do the actual logging, etc.
 
 
-    
-    
-    public class LoggingMessageInspector : IDispatchMessageInspector
+```csharp
+public class LoggingMessageInspector : IDispatchMessageInspector
+{
+    public object AfterReceiveRequest(ref Message request, IClientChannel channel, InstanceContext instanceContext)
     {
-        public object AfterReceiveRequest(ref Message request, IClientChannel channel, InstanceContext instanceContext) 
-        {
-            // Log here (request.ToString();)
-            return null;
-        }
-    
-        public void BeforeSendReply(ref Message reply, object correlationState)
-        {
-            // Log here (reply.ToString();)
-        }
+        // Log here (request.ToString();)
+        return null;
     }
-    
+
+    public void BeforeSendReply(ref Message reply, object correlationState)
+    {
+        // Log here (reply.ToString();)
+    }
+}
+```
 
 
 
 Next, we'll create a behavior that uses this inspector.
 
 
-    
-    
-    public class LoggingBehavior : IEndpointBehavior
+```csharp
+public class LoggingBehavior : IEndpointBehavior
+{
+    public void AddBindingParameters(ServiceEndpoint endpoint, BindingParameterCollection bindingParameters)
     {
-        public void AddBindingParameters(ServiceEndpoint endpoint, BindingParameterCollection bindingParameters)
-        {
-        }
-    
-        public void ApplyClientBehavior(ServiceEndpoint endpoint, ClientRuntime clientRuntime)
-        {
-            throw new Exception("Only for server side");
-        }
-    
-        public void ApplyDispatchBehavior(ServiceEndpoint endpoint, EndpointDispatcher endpointDispatcher)
-        {
-            var inspector = new LoggingMessageInspector();
-            endpointDispatcher.DispatchRuntime.MessageInspectors.Add(inspector);
-        }
-    
-        public void Validate(ServiceEndpoint endpoint)
-        {
-        }
     }
-    
+
+    public void ApplyClientBehavior(ServiceEndpoint endpoint, ClientRuntime clientRuntime)
+    {
+        throw new Exception("Only for server side");
+    }
+
+    public void ApplyDispatchBehavior(ServiceEndpoint endpoint, EndpointDispatcher endpointDispatcher)
+    {
+        var inspector = new LoggingMessageInspector();
+        endpointDispatcher.DispatchRuntime.MessageInspectors.Add(inspector);
+    }
+
+    public void Validate(ServiceEndpoint endpoint)
+    {
+    }
+}
+```
 
 
 
 Now we'll create a Behavior Extension that uses the behavior we created.
 
 
-    
-    
-    public class LoggingBehaviorBehaviorExtensionElement : BehaviorExtensionElement
+```csharp
+public class LoggingBehaviorBehaviorExtensionElement : BehaviorExtensionElement
+{
+    protected override object CreateBehavior()
     {
-        protected override object CreateBehavior()
-        {
-            return new LoggingBehavior();
-        }
-    
-        public override Type BehaviorType
-        {
-            get { return typeof(LoggingBehavior); }
-        }
+        return new LoggingBehavior();
     }
-    
+
+    public override Type BehaviorType
+    {
+        get { return typeof(LoggingBehavior); }
+    }
+}
+```
 
 
 
@@ -95,31 +92,30 @@ Finally, we have to set up the behavior extension in the web.config so that the 
 Here's the full XML that we're adding to the web.config:
  
 
-    
-    
-    <configuration>
-        <system.serviceModel>
-            <services>
-                <service name="FULL-NAMESPACE-TO-SERVICE-IMPLEMENTATION" behaviorConfiguration="StandardBehavior">
-                    <endpoint address="" behaviorConfiguration="LoggingBehavior" binding="basicHttpBinding" 
-    						contract="FULL-NAMESPACE-TO-SERVICE-CONTRACT" />
-                </service>
-            </services>
-            <extensions>
-                <behaviorExtensions>
-                    <add name="loggingBehavior" type="FULL-NAMESPACE.LoggingBehaviorBehaviorExtensionElement" />
-                </behaviorExtensions>
-            </extensions>
-            <behaviors>
-                <endpointBehaviors>
-                    <behavior name="LoggingBehavior">
-                        <loggingBehavior />
-                    </behavior>
-                </endpointBehaviors>
-            </behaviors>
-        </system.serviceModel>
-    </configuration>
-    
+```xml
+<configuration>
+    <system.serviceModel>
+        <services>
+            <service name="FULL-NAMESPACE-TO-SERVICE-IMPLEMENTATION" behaviorConfiguration="StandardBehavior">
+                <endpoint address="" behaviorConfiguration="LoggingBehavior" binding="basicHttpBinding"
+						contract="FULL-NAMESPACE-TO-SERVICE-CONTRACT" />
+            </service>
+        </services>
+        <extensions>
+            <behaviorExtensions>
+                <add name="loggingBehavior" type="FULL-NAMESPACE.LoggingBehaviorBehaviorExtensionElement" />
+            </behaviorExtensions>
+        </extensions>
+        <behaviors>
+            <endpointBehaviors>
+                <behavior name="LoggingBehavior">
+                    <loggingBehavior />
+                </behavior>
+            </endpointBehaviors>
+        </behaviors>
+    </system.serviceModel>
+</configuration>
+```
 
 
 

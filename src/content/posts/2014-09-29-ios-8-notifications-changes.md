@@ -14,30 +14,28 @@ We're updating our iOS application at work, and I came across some fun with iOS 
 In iOS 7, we used the following method on the shared UIApplication instance to set up notifications:
  
 
-    
-    
-    [[UIApplication sharedApplication] registerForRemoteNotificationTypes:(
-                                                             UIRemoteNotificationTypeAlert |
-                                                             UIRemoteNotificationTypeBadge |
-                                                             UIRemoteNotificationTypeSound
-                                                             )];
-    
+```objc
+[[UIApplication sharedApplication] registerForRemoteNotificationTypes:(
+                                                         UIRemoteNotificationTypeAlert |
+                                                         UIRemoteNotificationTypeBadge |
+                                                         UIRemoteNotificationTypeSound
+                                                         )];
+```
 
 
 
 In iOS 8, this doesn't work. So now, it's a multi-step process:
 
-    
-    
-    UIApplication *application = [UIApplication sharedApplication];
-    
-    UIUserNotificationSettings *settings = [UIUserNotificationSettings settingsForTypes:(UIUserNotificationTypeAlert |
-                                                                                         UIUserNotificationTypeBadge |
-                                                                                         UIUserNotificationTypeSound)
-                                                                             categories:nil];
-    [application registerUserNotificationSettings:settings];
-    [application registerForRemoteNotifications];
-    
+```objc
+UIApplication *application = [UIApplication sharedApplication];
+
+UIUserNotificationSettings *settings = [UIUserNotificationSettings settingsForTypes:(UIUserNotificationTypeAlert |
+                                                                                     UIUserNotificationTypeBadge |
+                                                                                     UIUserNotificationTypeSound)
+                                                                         categories:nil];
+[application registerUserNotificationSettings:settings];
+[application registerForRemoteNotifications];
+```
 
 
 
@@ -48,26 +46,25 @@ The new method, _registerForRemoteNotifications:_, sends the same messages as th
 Well, what if you want to support both iOS 7 and iOS 8? It's simple. See if the _UIApplication_ instance responds to the new selector. Here's the complete code:
 
 
-    
-    
-    UIApplication *application = [UIApplication sharedApplication];
-        
-    if([application respondsToSelector:@selector(registerUserNotificationSettings:)])  // iOS 8
-    {
-        UIUserNotificationSettings *settings = [UIUserNotificationSettings settingsForTypes:(UIUserNotificationTypeAlert |
-                                                                                             UIUserNotificationTypeBadge |
-                                                                                             UIUserNotificationTypeSound)
-                                                                                 categories:nil];
-        [application registerUserNotificationSettings:settings];
-        [application registerForRemoteNotifications];
-    }
-    else // iOS < 8
-    {
-        [application registerForRemoteNotificationTypes:(UIRemoteNotificationTypeAlert |
-                                                         UIRemoteNotificationTypeBadge |
-                                                         UIRemoteNotificationTypeSound)];
-    }
-    
+```objc
+UIApplication *application = [UIApplication sharedApplication];
+
+if([application respondsToSelector:@selector(registerUserNotificationSettings:)])  // iOS 8
+{
+    UIUserNotificationSettings *settings = [UIUserNotificationSettings settingsForTypes:(UIUserNotificationTypeAlert |
+                                                                                         UIUserNotificationTypeBadge |
+                                                                                         UIUserNotificationTypeSound)
+                                                                             categories:nil];
+    [application registerUserNotificationSettings:settings];
+    [application registerForRemoteNotifications];
+}
+else // iOS < 8
+{
+    [application registerForRemoteNotificationTypes:(UIRemoteNotificationTypeAlert |
+                                                     UIRemoteNotificationTypeBadge |
+                                                     UIRemoteNotificationTypeSound)];
+}
+```
 
 
 

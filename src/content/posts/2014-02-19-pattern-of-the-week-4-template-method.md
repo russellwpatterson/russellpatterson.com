@@ -18,74 +18,73 @@ This week's pattern is the Template Method pattern. This pattern allows you to d
 Alright, let's look at a template method:
  
 
-    
-    
-    public void Attack()
-    {
-          Console.WriteLine("{0} is attacking!", GetWarriorName());
-    
-          var w = GetWeaponOfChoice();
-    
-          w.Use();
-    }
+```csharp
+public void Attack()
+{
+      Console.WriteLine("{0} is attacking!", GetWarriorName());
+
+      var w = GetWeaponOfChoice();
+
+      w.Use();
+}
+```
 
 
 
 This method, called Attack(), defines a basic algorithm of attack. First, we print out the warrior's name (as a battle cry?), then we get that warrior's weapon of choice, and finally, we use the weapon. Here's the rest of the Warrior abstract class:
  
 
-    
-    
-    namespace TemplateMethod.Warriors
+```csharp
+namespace TemplateMethod.Warriors
+{
+    public abstract class Warrior : IWarrior
     {
-        public abstract class Warrior : IWarrior
+        public void Attack()
         {
-            public void Attack()
-            {
-                // see above
-            }
-    
-            // This is defined in a derived class
-            protected abstract string GetWarriorName();
-            protected abstract IWeapon GetWeaponOfChoice();
+            // see above
         }
+
+        // This is defined in a derived class
+        protected abstract string GetWarriorName();
+        protected abstract IWeapon GetWeaponOfChoice();
     }
+}
+```
 
 
 
 We use this abstract Warrior class to define specific types of Warriors, like this one:
 
 
-    
-    
-    namespace TemplateMethod.Warriors
+```csharp
+namespace TemplateMethod.Warriors
+{
+    public sealed class Samurai : Warrior
     {
-        public sealed class Samurai : Warrior
+        protected override string GetWarriorName()
         {
-            protected override string GetWarriorName()
-            {
-                return "Samurai";
-            }
-    
-            protected override IWeapon GetWeaponOfChoice()
-            {
-                return new Sword();
-            }
+            return "Samurai";
+        }
+
+        protected override IWeapon GetWeaponOfChoice()
+        {
+            return new Sword();
         }
     }
+}
+```
 
 
 
 As you can see, the derived class "fills in the blanks" of the template method, by defining what the GetWarriorName() and GetWeaponOfChoice() methods do. We're filling in the blanks of the template by using inheritance. When we call the Attack() method, the methods defined in the derived class are called, completing the algorithm for the type of Warrior we're using.
 
 
-    
-    
-    var warrior = new Samurai();
-    warrior.Attack();  // prints out "Samurai is attacking!" 
-                       // then "Attack with Sword!" 
-                       // (per my post on the Strategy Pattern)
-    
+```csharp
+var warrior = new Samurai();
+warrior.Attack();  // prints out "Samurai is attacking!"
+                   // then "Attack with Sword!"
+                   // (per my post on the Strategy Pattern)
+```
 
 
 

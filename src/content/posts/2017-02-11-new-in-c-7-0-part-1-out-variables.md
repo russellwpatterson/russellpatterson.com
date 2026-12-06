@@ -14,27 +14,28 @@ This is the first post in a series on the new features available in Visual Studi
 One of the great new features is probably something you will use frequently, which is defining an out variable, and using that variable in the same statement. Currently, to use an out variable, one must do something like this:
 
 
-    
-    DateTime dt;
-    if (DateTime.TryParse("2016-09-14", out dt))
-    {
-        Console.WriteLine(dt);
-    }
+```csharp
+DateTime dt;
+if (DateTime.TryParse("2016-09-14", out dt))
+{
+    Console.WriteLine(dt);
+}
+```
 
 
 
 With simple syntactic sugar in the new version, you can instead do this:
 
 
-    
-    if (DateTime.TryParse("2016-09-14", out DateTime dt2))
-    {
-        Console.WriteLine(dt2);
-    }
-    
-    // Also in-scope here.
+```csharp
+if (DateTime.TryParse("2016-09-14", out DateTime dt2))
+{
     Console.WriteLine(dt2);
-    
+}
+
+// Also in-scope here.
+Console.WriteLine(dt2);
+```
 
 
 

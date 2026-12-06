@@ -16,44 +16,43 @@ Type: **Creational**
 This week's pattern is called the Builder pattern. The builder pattern is a common way to create an object, using methods and properties to set up exactly the kind of object you want, then calling a Build() method to actually create the object. Let's look at an interface for a builder object:
  
 
-    
-    
-    public interface IShirtBuilder
-    {
-        Color ShirtColor { get; set; }
-        int ShirtSize { get; set; }
-        ShirtBuilder.IShirt Build();
-    }
+```csharp
+public interface IShirtBuilder
+{
+    Color ShirtColor { get; set; }
+    int ShirtSize { get; set; }
+    ShirtBuilder.IShirt Build();
+}
+```
 
 
 
 This interface has a couple properties, ShirtColor and ShirtSize, and a method called Build. Let's look at ShirtBuilder, the concrete implementation of this interface:
  
 
-    
-    
-    public class ShirtBuilder : IShirtBuilder
+```csharp
+public class ShirtBuilder : IShirtBuilder
+{
+    public ShirtBuilder()
     {
-        public ShirtBuilder()
-        {
-            this.ShirtColor = Color.Black;
-            this.ShirtSize = 1;
-        }
-    
-        public Color ShirtColor { get; set; }
-        public int ShirtSize { get; set; }
-    
-        public IShirt Build()
-        {
-            // We could create any type here that implements IShirt.
-            var shirt = new Shirt();
-            shirt.Color = this.ShirtColor;
-            shirt.Size = this.ShirtSize;
-    
-            return shirt;
-        }
+        this.ShirtColor = Color.Black;
+        this.ShirtSize = 1;
     }
-    
+
+    public Color ShirtColor { get; set; }
+    public int ShirtSize { get; set; }
+
+    public IShirt Build()
+    {
+        // We could create any type here that implements IShirt.
+        var shirt = new Shirt();
+        shirt.Color = this.ShirtColor;
+        shirt.Size = this.ShirtSize;
+
+        return shirt;
+    }
+}
+```
 
 
 
@@ -62,15 +61,14 @@ This class creates a Shirt object, which implements the IShirt interface. This i
 Now that we have the builder ready to create shirts, what do we need to do now? Let's use it! A builder is also really easy to use.
  
 
-    
-    
-    var builder = new ShirtBuilder();
-    
-    builder.ShirtColor = Color.Blue;
-    builder.ShirtSize = 45;
-    
-    var shirt = builder.Build();
-    
+```csharp
+var builder = new ShirtBuilder();
+
+builder.ShirtColor = Color.Blue;
+builder.ShirtSize = 45;
+
+var shirt = builder.Build();
+```
 
 
 

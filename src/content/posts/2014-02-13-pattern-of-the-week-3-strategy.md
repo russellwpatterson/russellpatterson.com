@@ -17,76 +17,73 @@ Difficulty: **Beginner**
 This week's pattern is the Strategy pattern. This pattern can be used when you have a set of similar algorithms. The easiest way to explain it is with an example, so let's look at the following class:
  
 
-    
-    
-    namespace Strategy
+```csharp
+namespace Strategy
+{
+    public class Warrior
     {
-        public class Warrior
+        private readonly IWeapon _primaryWeapon;
+        public Warrior(IWeapon primaryWeapon)
         {
-            private readonly IWeapon _primaryWeapon;
-            public Warrior(IWeapon primaryWeapon)
-            {
-                _primaryWeapon = primaryWeapon;
-            }
-    
-            public void Attack()
-            {
-                _primaryWeapon.Use();
-            }
+            _primaryWeapon = primaryWeapon;
+        }
+
+        public void Attack()
+        {
+            _primaryWeapon.Use();
         }
     }
-    
+}
+```
 
 
 
 Here we have a class that represents a _Warrior_. There is a primary weapon that is passed into the constructor. The warrior has a method called Attack, which uses that weapon. Let's look at the IWeapon interface.
 
 
-    
-    
-    namespace Strategy
+```csharp
+namespace Strategy
+{
+    public interface IWeapon
     {
-        public interface IWeapon
-        {
-            void Use();
-        }
+        void Use();
     }
-    
+}
+```
 
 
 
 This interface has just one method, Use(). When the Warrior needs to attack, he needs to be able to use his weapon. Seems pretty straightforward, right? No matter what kind of weapon that the warrior has, he needs to _use_ that weapon in order to attack. The only difference between each type of weapon is _how_ the warrior uses it. This is the essence of the Strategy pattern. It allows the ability to change the how without changing the what. Let's take a look at the implementations of the IWeapon interface.
 
 
-    
-    
-    namespace Strategy
+```csharp
+namespace Strategy
+{
+    public class Sword : IWeapon
     {
-        public class Sword : IWeapon
+        public void Use()
         {
-            public void Use()
-            {
-                Console.WriteLine("Attack with Sword!");
-            }
-        }
-    
-        public class Shotgun : IWeapon
-        {
-            public void Use()
-            {
-                Console.WriteLine("Attack with shotgun!");
-            }
-        }
-    
-        public class Grenade : IWeapon
-        {
-            public void Use()
-            {
-                Console.WriteLine("Attack with a grenade! BOOM!");
-            }
+            Console.WriteLine("Attack with Sword!");
         }
     }
-    
+
+    public class Shotgun : IWeapon
+    {
+        public void Use()
+        {
+            Console.WriteLine("Attack with shotgun!");
+        }
+    }
+
+    public class Grenade : IWeapon
+    {
+        public void Use()
+        {
+            Console.WriteLine("Attack with a grenade! BOOM!");
+        }
+    }
+}
+```
 
 
 
@@ -94,10 +91,9 @@ For example's sake, I didn't elaborate on how the warrior would use each weapon,
 
 So, how do we use this? It's pretty simple. If we want a Warrior who uses a Sword, we do this:
 
-    
-    
-    var warriorWithSword = new Warrior(new Sword());
-    
+```csharp
+var warriorWithSword = new Warrior(new Sword());
+```
 
 
 

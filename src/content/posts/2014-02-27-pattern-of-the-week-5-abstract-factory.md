@@ -18,11 +18,12 @@ This week's pattern is the Abstract Factory pattern. To explain this, we must fi
 Factories create things, plain and simple. Whether we're talking about software development or retail, that is what they do. Factory classes typically look something like this:
  
 
-    
-    public ISomething CreateSomething()
-    {
-        return new ConcreteSomething();
-    }
+```csharp
+public ISomething CreateSomething()
+{
+    return new ConcreteSomething();
+}
+```
 
 
 
@@ -31,49 +32,50 @@ The method creates an instance of its favorite implementation of the interface t
 The Abstract Factory pattern can be used when you want to define different versions of the same _family_ of interfaces in your application. You know that you need certain objects that implement certain interfaces, but you might need to swap out which ones you use depending on a number of factors (which OS, database server, etc.). The implementation of certain interfaces that you end up using is completely dependent on what implementation of the factory you're using. Here's an abstract factory interface, which creates clothes (kind of like a real factory!):
  
 
-    
-    
-    public interface IClothesFactory
-    {
-        IShirt CreateShirt();
-        IPants CreatePants();
-    }
+```csharp
+public interface IClothesFactory
+{
+    IShirt CreateShirt();
+    IPants CreatePants();
+}
+```
 
 
 
 This interface defines two methods: CreateShirt(), and CreatePants(). These methods return IShirt and IPants respectively. Let's look at those interfaces:
  
 
-    
-    public interface IShirt
-    {
-        void DescribeShirt();
-    }
-    
-    public interface IPants
-    {
-        void DescribePants();
-    }
+```csharp
+public interface IShirt
+{
+    void DescribeShirt();
+}
+
+public interface IPants
+{
+    void DescribePants();
+}
+```
 
 
 
 Alright, so we now have defined our interfaces that we will use in the factory. So what do we do next? Well, an interface is fairly useless without implementations, so let's create some. Here is a DressClothesFactory:
  
 
-    
-    
-    public class DressClothesFactory : IClothesFactory
+```csharp
+public class DressClothesFactory : IClothesFactory
+{
+    public IShirt CreateShirt()
     {
-        public IShirt CreateShirt()
-        {
-            return new DressShirt();
-        }
-    
-        public IPants CreatePants()
-        {
-            return new DressPants();
-        }
+        return new DressShirt();
     }
+
+    public IPants CreatePants()
+    {
+        return new DressPants();
+    }
+}
+```
 
 
 
@@ -82,17 +84,18 @@ Simple enough, right? The factory defines the CreateShirt() method as returning 
 The real power of this is when we define a method or class that takes an abstract factory implementation, and uses it to instantiate the classes that it needs. For example, let's look at the ShowWhatAmIWearingToday() method:
  
 
-    
-    private void ShowWhatAmIWearingToday(IClothesFactory factory)
-    {
-        Console.WriteLine("Here's what I'm wearing today:");
-    
-        var shirt = factory.CreateShirt();
-        shirt.DescribeShirt();
-    
-        var pants = factory.CreatePants();
-        pants.DescribePants();
-    }
+```csharp
+private void ShowWhatAmIWearingToday(IClothesFactory factory)
+{
+    Console.WriteLine("Here's what I'm wearing today:");
+
+    var shirt = factory.CreateShirt();
+    shirt.DescribeShirt();
+
+    var pants = factory.CreatePants();
+    pants.DescribePants();
+}
+```
 
 
 

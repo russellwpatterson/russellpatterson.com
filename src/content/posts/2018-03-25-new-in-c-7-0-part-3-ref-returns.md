@@ -14,17 +14,18 @@ Picking up where I left off last week, there's another interesting new feature c
 Let's look at the following method definition:
  
 
-    
-    private static string[] strings = { "this", "is", "a", "test" };
-    
-    public static ref string GetSomeString(int number)
-    {
-        if (number < 0 || number >= strings.Length) 
-            throw new IndexOutOfRangeException();
-    
-        // Returns a reference to the actual string, instead of just a copy of it.
-        return ref strings[number];
-    }
+```csharp
+private static string[] strings = { "this", "is", "a", "test" };
+
+public static ref string GetSomeString(int number)
+{
+    if (number < 0 || number >= strings.Length)
+        throw new IndexOutOfRangeException();
+
+    // Returns a reference to the actual string, instead of just a copy of it.
+    return ref strings[number];
+}
+```
 
 
 
@@ -33,16 +34,18 @@ The method takes an integer, and returns an entry from an array with that index.
 When calling the method, we do this, defining a Ref Local in the process:
 
 
-    
-    ref var stringIWant = ref GetSomeString(2);
+```csharp
+ref var stringIWant = ref GetSomeString(2);
+```
 
 
 
 Or, if we don't want to use it as a reference, and just want to use the value, we can omit the ref keyword in both places.
 
 
-    
-    var stringIWant = GetSomeString(2);
+```csharp
+var stringIWant = GetSomeString(2);
+```
 
 
 

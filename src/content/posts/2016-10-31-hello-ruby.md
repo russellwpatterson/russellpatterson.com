@@ -13,12 +13,13 @@ As part of my professional development plans for the year, I'm learning the Ruby
 I'm using the "irb" REPL command instead of actually saving source file(s) at this point. Here's how I started:
 
 
-    
-    def hello_world
-      puts "Hello, world!"
-    end
-    
-    hello_world
+```ruby
+def hello_world
+  puts "Hello, world!"
+end
+
+hello_world
+```
 
 
 
@@ -27,14 +28,15 @@ I'm using the "irb" REPL command instead of actually saving source file(s) at th
 Basic, right? Now, let's take some user input, and say hello to an entered name.
  
 
-    
-    def hello(name)
-      puts "Hello, " + name + "!"
-    end
-    
-    name = gets.chomp
-    
-    hello(name)
+```ruby
+def hello(name)
+  puts "Hello, " + name + "!"
+end
+
+name = gets.chomp
+
+hello(name)
+```
 
 
 

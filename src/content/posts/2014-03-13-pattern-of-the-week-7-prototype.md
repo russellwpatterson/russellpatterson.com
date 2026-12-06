@@ -16,23 +16,24 @@ Type: **Creational**
 This week's pattern is called the Prototype pattern. This pattern is used when you need to create exact copies of objects. Let's look at our example Prototype class:
  
 
-    
-    public class StreetSign
+```csharp
+public class StreetSign
+{
+    public StreetSign(string shape, string text)
     {
-        public StreetSign(string shape, string text)
-        {
-            Shape = shape;
-            Text = text;
-        }
-    
-        public string Text { get; private set; }
-        public string Shape { get; private set; }
-    
-        public StreetSign Clone()
-        {
-            return new StreetSign(Shape, Text);
-        }
+        Shape = shape;
+        Text = text;
     }
+
+    public string Text { get; private set; }
+    public string Shape { get; private set; }
+
+    public StreetSign Clone()
+    {
+        return new StreetSign(Shape, Text);
+    }
+}
+```
 
 
 
