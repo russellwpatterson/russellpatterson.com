@@ -32,16 +32,6 @@ First of all, a couple status updates on some things that I've been saying are "
 
    I still want to do these, but I got burnt out. I'm thinking about rebranding as "Pattern in Focus" or something like that, and shoot for trying to get one out every couple weeks.
 
-* **Simple Settings**
-
-   I had started a project based on some of the work I had done on Alarm 4 - a really simple way to manage application settings. Basically, this library would handle all the storage of key-value pairs into either the Windows Registry, INI files, XML files, or JSON files.
-
-   I made it about 50% through the development of a 1.0 version, but then I shelved it. I'm not sure that this will ever be released, and in fact, I'm only mentioning it so that I don't forget about it.
-
-* **Chron**
-
-   I've worked a little bit on a simple git tagging tool that automatically increments and pushes a git tag to the remote. It's pretty heavily based on a solution we had at one of my clients, but I'm writing it from the ground up in C#. I'm thinking it'll be a few months on this one before I'm ready to release it.
-
 * **RussellPatterson.com**
 
    I've spent a bit of time over the last couple weeks to bring over all of my previous content from my old blog into this format. I believe things came over, but there's always a chance it didn't. If you see something, say something.
