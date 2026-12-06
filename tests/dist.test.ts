@@ -81,6 +81,17 @@ describe('site frame', () => {
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`https://russellpatterson.com${path}`);
   });
 
+  it('marks the external sidebar links with an icon, set apart from the site links', () => {
+    const links = page('/').querySelectorAll('.sidebar nav a');
+    const external = links.filter((a) => a.getAttribute('href')?.startsWith('http'));
+    const internal = links.filter((a) => a.getAttribute('href')?.startsWith('/'));
+    expect(external.map((a) => a.text.trim())).toEqual(['GitHub', 'Patterson Software']);
+    for (const a of external) expect(a.querySelectorAll('svg.icon-external[aria-hidden="true"]')).toHaveLength(1);
+    for (const a of internal) expect(a.querySelector('svg')).toBeNull();
+    const grouped = page('/').querySelectorAll('.sidebar nav .external-links a');
+    expect(grouped.map((a) => a.text.trim())).toEqual(['GitHub', 'Patterson Software']);
+  });
+
   it('has a 404 page', () => expect(exists('/404.html')).toBe(true));
 
   it('ships no script files, only the inline theme script', () => {

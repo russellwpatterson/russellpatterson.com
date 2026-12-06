@@ -156,6 +156,22 @@ img {
   text-decoration: underline;
 }
 
+/* Links that leave the site: a small icon, and a gap above the group. */
+.sidebar nav .external-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-top: 0.9rem;
+}
+
+.icon-external {
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.15em;
+  vertical-align: -0.05em;
+  opacity: 0.75;
+}
+
 .sidebar nav a[aria-current='page'] {
   color: var(--text);
   font-weight: 700;
@@ -283,6 +299,15 @@ footer p {
     flex-wrap: wrap;
     gap: 0 1.1rem;
     margin-top: 0.6rem;
+  }
+
+  /* In the header the external links get a row of their own. */
+  .sidebar nav .external-links {
+    flex-basis: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+    margin-top: 0;
   }
 
   .content {
