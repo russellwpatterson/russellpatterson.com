@@ -29,10 +29,12 @@ function run({ systemDark = false, saved = null, storageBroken = false }: Option
     setAttribute: (name: string, value: string) => void (attributes[name] = value),
     addEventListener: (type: string, fn: () => void) => void (listeners[`button:${type}`] = fn),
   };
+  const year = { textContent: '2020' };
   const root = { dataset: {} as Record<string, string> };
   const document = {
     documentElement: root,
-    querySelector: (selector: string) => (selector === '.theme-toggle' ? button : null),
+    querySelector: (selector: string) =>
+      selector === '.theme-toggle' ? button : selector === 'footer .year' ? year : null,
     addEventListener: (type: string, fn: () => void) => void (listeners[type] = fn),
   };
   const media = {
@@ -45,6 +47,7 @@ function run({ systemDark = false, saved = null, storageBroken = false }: Option
   return {
     root,
     button,
+    year,
     attributes,
     store,
     themeBeforeLoad,
@@ -59,7 +62,10 @@ function run({ systemDark = false, saved = null, storageBroken = false }: Option
 describe('theme script', () => {
   it('exists on the page', () => expect(script).toContain('theme'));
 
-  it('leaves the button\'s icons alone', () => expect(script).not.toContain('textContent'));
+  it('leaves the button\'s icons alone', () => expect(run().button).not.toHaveProperty('textContent'));
+
+  it('brings the footer year up to date', () =>
+    expect(run().year.textContent).toBe(String(new Date().getFullYear())));
 
   it('follows the system when nothing is saved', () => {
     const light = run({ systemDark: false });

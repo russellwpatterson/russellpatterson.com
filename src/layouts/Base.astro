@@ -40,7 +40,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <footer>
           <div>
             <p>{SITE.footer}</p>
-            <p>© {SITE.since}–{new Date().getFullYear()} {SITE.title}</p>
+            <p>© {SITE.since}–<span class="year">{new Date().getFullYear()}</span> {SITE.title}</p>
           </div>
           <ThemeToggle />
         </footer>

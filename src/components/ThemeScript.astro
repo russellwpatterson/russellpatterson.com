@@ -1,7 +1,8 @@
 ---
 // The site's only script. It is inline in <head> so a saved theme is applied
 // before the page is drawn. With no saved choice it sets nothing and the CSS
-// follows the system setting.
+// follows the system setting. It also keeps the footer year current, since
+// the page itself is only rebuilt when something is published.
 ---
 
 <script is:inline>
@@ -27,6 +28,9 @@
     apply();
 
     document.addEventListener('DOMContentLoaded', () => {
+      const year = document.querySelector('footer .year');
+      if (year) year.textContent = String(new Date().getFullYear());
+
       const button = document.querySelector('.theme-toggle');
       if (!button) return;
 

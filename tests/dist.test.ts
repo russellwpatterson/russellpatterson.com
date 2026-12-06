@@ -33,6 +33,11 @@ describe('post page', () => {
     expect(doc.querySelectorAll('article .chips .chip').map((chip) => chip.text.trim())).toEqual(['C#', 'Technical']);
   });
 
+  it('shows the same date the old site did for a post written late at night', () =>
+    expect(page('/2009/07/alarm-3-5-9-released-other-news/').querySelector('article time')?.text.trim()).toBe(
+      'July 4, 2009',
+    ));
+
   it('links to the neighbouring posts', () => {
     expect(doc.querySelector('a[rel="prev"]')?.getAttribute('href')).toBe(PART3);
     expect(doc.querySelector('a[rel="next"]')?.getAttribute('href')).toBe(SITE_UPDATES);
@@ -77,6 +82,7 @@ describe('site frame', () => {
     const footer = doc.querySelector('footer')?.text ?? '';
     expect(footer).toContain('Not a strong bowler.');
     expect(footer).toContain(`© 2008–${new Date().getFullYear()}`);
+    expect(doc.querySelector('footer .year')?.text).toBe(String(new Date().getFullYear()));
     expect(doc.querySelector('link[rel="alternate"][type="application/rss+xml"]')?.getAttribute('href')).toBe('/index.xml');
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`https://russellpatterson.com${path}`);
   });

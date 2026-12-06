@@ -31,9 +31,11 @@ describe('post paths that clash with the rest of the site', () => {
 });
 
 describe('dates', () => {
-  it('shows a date with a time in New York time', () => {
+  // The site has always shown the date as written in the post (UTC).
+  it('shows the calendar day written in the post', () => {
     expect(formatDate(new Date('2018-04-01T23:00:33Z'))).toBe('April 1, 2018');
-    expect(formatDate(new Date('2009-01-01T03:00:00Z'))).toBe('December 31, 2008');
+    expect(formatDate(new Date('2009-07-04T03:51:00Z'))).toBe('July 4, 2009');
+    expect(formatDate(new Date('2009-01-01T03:00:00Z'))).toBe('January 1, 2009');
   });
 
   it('shows a date written without a time as that same day', () =>
@@ -41,6 +43,7 @@ describe('dates', () => {
 
   it('puts a post in the month its date is shown in', () => {
     expect(permalinkFor('2027-03-01-x', new Date('2027-03-01'))).toBe('/2027/03/x/');
-    expect(permalinkFor('2027-03-01-x', new Date('2027-03-01T02:00:00Z'))).toBe('/2027/02/x/');
+    expect(permalinkFor('2027-03-01-x', new Date('2027-03-01T02:00:00Z'))).toBe('/2027/03/x/');
+    expect(permalinkFor('2027-02-28-x', new Date('2027-02-28T23:30:00Z'))).toBe('/2027/02/x/');
   });
 });
