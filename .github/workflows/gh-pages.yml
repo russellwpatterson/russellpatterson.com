@@ -1,4 +1,4 @@
-name: Build and Deploy Hugo Site
+name: Build and Deploy Site
 
 on:
   # Runs on pushes targeting the default branch
@@ -31,9 +31,6 @@ defaults:
     shell: bash
 
 env:
-  # Tool versions
-  HUGO_VERSION: 0.171.1
-  DART_SASS_VERSION: 1.108.2
   # Build time zone
   TZ: America/New_York
 
@@ -44,45 +41,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
-          fetch-depth: 0
       - name: Setup Pages
-        id: pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
-      - name: Install Dart Sass
-        run: |
-          curl -sfL --output-dir "${{ runner.temp }}" -O "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
-          mkdir -p "${HOME}/.local"
-          tar -C "${HOME}/.local" -xf "${{ runner.temp }}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
-          echo "${HOME}/.local/dart-sass" >> "${GITHUB_PATH}"
-      - name: Install Hugo
-        run: |
-          curl -sfL --output-dir "${{ runner.temp }}" -O "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
-          mkdir -p "${HOME}/.local/hugo"
-          tar -C "${HOME}/.local/hugo" -xf "${{ runner.temp }}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
-          echo "${HOME}/.local/hugo" >> "${GITHUB_PATH}"
-      - name: Log tool versions
-        run: |
-          echo "Dart Sass: $(sass --version)"
-          echo "Hugo: $(hugo version)"
-      - name: Build with Hugo
-        env:
-          HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
-          HUGO_ENVIRONMENT: production
-          # Pull request builds have no Pages configuration; fall back to the production URL
-          BASE_URL: ${{ steps.pages.outputs.base_url || 'https://russellpatterson.com' }}
-        run: |
-          hugo build \
-            --gc \
-            --minify \
-            --baseURL "${BASE_URL}/"
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check, build and test
+        run: npm run check:all
       - name: Upload artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./public
+          path: ./dist
 
   # Deployment job
   deploy:

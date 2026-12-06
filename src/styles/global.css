@@ -466,3 +466,7 @@ a.chip:hover {
   flex: none;
   width: 9.5rem;
 }
+
+h1 + .prose {
+  margin-top: 1.25rem;
+}

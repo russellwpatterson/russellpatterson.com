@@ -6,8 +6,13 @@ updates:
     schedule:
       interval: monthly
 
-  # The hugo-coder theme submodule
-  - package-ecosystem: gitsubmodule
+  # Astro and the other npm packages
+  - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
