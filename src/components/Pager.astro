@@ -1,0 +1,17 @@
+---
+import { listPath } from '../lib/pages';
+
+interface Props {
+  /** 1-based page being shown. */
+  page: number;
+  total: number;
+}
+
+const { page, total } = Astro.props;
+---
+
+<nav class="pager" aria-label="Blog pages">
+  {page > 1 ? <a rel="prev" href={listPath(page - 1)}>← Newer</a> : <span />}
+  <span class="position">Page {page} of {total}</span>
+  {page < total ? <a rel="next" href={listPath(page + 1)}>Older →</a> : <span />}
+</nav>

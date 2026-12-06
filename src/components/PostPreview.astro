@@ -1,0 +1,29 @@
+---
+import { makeExcerpt } from '../lib/excerpt';
+import { formatDate, postPath, type Post } from '../lib/posts';
+import CategoryChips from './CategoryChips.astro';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const href = postPath(post);
+const excerpt = makeExcerpt(post.rendered?.html ?? '');
+---
+
+<article class="preview">
+  <div class="meta">
+    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+    <CategoryChips categories={post.data.categories} />
+  </div>
+  <h2><a href={href}>{post.data.title}</a></h2>
+  <div class:list={['prose', 'excerpt', { truncated: excerpt.truncated }]} set:html={excerpt.html} />
+  {
+    excerpt.truncated && (
+      <a class="read-more" href={href} aria-label={`Read more of ${post.data.title}`}>
+        Read more →
+      </a>
+    )
+  }
+</article>

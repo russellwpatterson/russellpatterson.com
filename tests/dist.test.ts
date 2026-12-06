@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { exists, htmlFiles, page } from './dist';
 
@@ -83,4 +83,60 @@ describe('site frame', () => {
     const withScripts = htmlFiles().filter((file) => /<script/i.test(readFileSync(file, 'utf8')));
     expect(withScripts).toEqual([]);
   });
+});
+
+describe('blog list', () => {
+  const postCount = readdirSync('src/content/posts').filter((name) => name.endsWith('.md')).length;
+  const pageCount = Math.ceil(postCount / 10);
+  const listPath = (n: number) => (n === 1 ? '/' : `/page/${n}/`);
+  const home = page('/');
+  const last = page(listPath(pageCount));
+  const preview = (doc: ReturnType<typeof page>, title: string) =>
+    doc.querySelectorAll('main article').find((article) => article.querySelector('h2')?.text.trim() === title);
+
+  it('shows ten posts on the homepage, newest first', () => {
+    const articles = home.querySelectorAll('main article');
+    expect(articles).toHaveLength(10);
+    expect(articles[0]?.querySelector('h2')?.text.trim()).toBe('Site Updates');
+    const dates = articles.map((article) => article.querySelector('time')?.getAttribute('datetime') ?? '');
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+
+  it('splits every post across the list pages', () => {
+    expect(exists('/page/1/')).toBe(false);
+    expect(exists(listPath(pageCount + 1))).toBe(false);
+    let total = 0;
+    for (let n = 1; n <= pageCount; n++) total += page(listPath(n)).querySelectorAll('main article').length;
+    expect(total).toBe(postCount);
+  });
+
+  it('links between list pages', () => {
+    expect(home.querySelector('.pager a[rel="next"]')?.getAttribute('href')).toBe('/page/2/');
+    expect(home.querySelector('.pager a[rel="prev"]')).toBeNull();
+    expect(home.querySelector('.pager')?.text).toContain(`Page 1 of ${pageCount}`);
+    expect(page('/page/2/').querySelector('.pager a[rel="prev"]')?.getAttribute('href')).toBe('/');
+    expect(last.querySelector('.pager a[rel="next"]')).toBeNull();
+    expect(last.querySelector('.pager a[rel="prev"]')?.getAttribute('href')).toBe(listPath(pageCount - 1));
+    expect(last.querySelector('.pager')?.text).toContain(`Page ${pageCount} of ${pageCount}`);
+  });
+
+  it('shows a short post whole, without a Read more link', () => {
+    const article = preview(last, 'Alarm 3.5.1 Released');
+    expect(article?.text).toContain('Go get it!');
+    expect(article?.querySelector('a.read-more')).toBeNull();
+  });
+
+  it('cuts a long post and links to the rest', () => {
+    const article = preview(home, 'Site Updates');
+    expect(article?.text).toContain('I wanted to spend a few minutes');
+    expect(article?.text).not.toContain('Avery (8), Polly (8)');
+    expect(article?.querySelector('a.read-more')?.getAttribute('href')).toBe(NEWEST);
+    expect(article?.querySelector('a.read-more')?.text).toContain('Read more');
+  });
+
+  it('links each preview title to its post', () =>
+    expect(preview(home, 'Site Updates')?.querySelector('h2 a')?.getAttribute('href')).toBe(NEWEST));
+
+  it('marks Blog as the current section on every list page', () =>
+    expect(page('/page/2/').querySelector('.sidebar nav a[aria-current="page"]')?.getAttribute('href')).toBe('/'));
 });

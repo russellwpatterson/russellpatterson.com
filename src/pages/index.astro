@@ -1,12 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
-import { getPosts, postPath } from '../lib/posts';
-
-const posts = await getPosts();
+import BlogList from '../components/BlogList.astro';
 ---
 
-<Base current="/">
-  <ul>
-    {posts.map((post) => <li><a href={postPath(post)}>{post.data.title}</a></li>)}
-  </ul>
-</Base>
+<BlogList page={1} />

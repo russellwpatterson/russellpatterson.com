@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/posts';
+import { pageCount, pageSlice } from '../lib/pages';
+import Pager from './Pager.astro';
+import PostPreview from './PostPreview.astro';
+
+interface Props {
+  /** 1-based list page. */
+  page: number;
+}
+
+const { page } = Astro.props;
+const posts = await getPosts();
+const total = pageCount(posts.length);
+---
+
+<Base title={page > 1 ? `Blog, page ${page}` : undefined} current="/">
+  <h1 class="list-title">Blog</h1>
+  {pageSlice(posts, page).map((post) => <PostPreview post={post} />)}
+  <Pager page={page} total={total} />
+</Base>

@@ -36,9 +36,30 @@ describe('makeExcerpt', () => {
     expect(r.truncated).toBe(true);
   });
 
-  it('never splits a list', () => {
-    const ul = `<ul>${Array(30).fill('<li>one two three four</li>').join('')}</ul>`;
-    expect(makeExcerpt(p(10) + ul + p(10)).html).toBe(p(10) + ul);
+  it('cuts a long list between items', () => {
+    const li = '<li>one two three four</li>';
+    const r = makeExcerpt(`${p(10)}<ul>${li.repeat(30)}</ul>${p(10)}`);
+    // 10 words, then items of 4 until the 80-word budget is reached.
+    expect(r.html).toBe(`${p(10)}<ul>${li.repeat(18)}</ul>`);
+    expect(r.truncated).toBe(true);
+  });
+
+  it('cuts inside a long list item, keeping the list well-formed', () => {
+    const r = makeExcerpt(`<ul><li>${p(50)}${p(50)}${p(50)}</li><li>${p(5)}</li></ul>${p(5)}`);
+    expect(r.html).toBe(`<ul><li>${p(50)}${p(50)}</li></ul>`);
+    expect(r.truncated).toBe(true);
+  });
+
+  it('keeps a short list whole', () => {
+    const html = `${p(5)}<ol><li>a b</li><li>c d<ul><li>e f</li></ul></li></ol>`;
+    expect(makeExcerpt(html)).toEqual({ html, truncated: false });
+  });
+
+  it('cuts a code block nested in a list and stops there', () => {
+    const r = makeExcerpt(`<ul><li>${p(5)}${pre(10)}</li><li>${p(5)}</li></ul>`);
+    expect(r.html.match(/class="line"/g)).toHaveLength(6);
+    expect(r.html.endsWith('</code></pre></li></ul>')).toBe(true);
+    expect(r.html.match(/<li>/g)).toHaveLength(1);
   });
 
   it('honours custom budgets', () => {
