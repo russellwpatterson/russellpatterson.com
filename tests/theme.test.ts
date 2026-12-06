@@ -26,7 +26,6 @@ function run({ systemDark = false, saved = null, storageBroken = false }: Option
   const attributes: Record<string, string> = {};
   const button = {
     hidden: true,
-    textContent: '',
     setAttribute: (name: string, value: string) => void (attributes[name] = value),
     addEventListener: (type: string, fn: () => void) => void (listeners[`button:${type}`] = fn),
   };
@@ -59,6 +58,8 @@ function run({ systemDark = false, saved = null, storageBroken = false }: Option
 
 describe('theme script', () => {
   it('exists on the page', () => expect(script).toContain('theme'));
+
+  it('leaves the button\'s icons alone', () => expect(script).not.toContain('textContent'));
 
   it('follows the system when nothing is saved', () => {
     const light = run({ systemDark: false });

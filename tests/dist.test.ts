@@ -92,11 +92,16 @@ describe('site frame', () => {
     }
   });
 
-  it('has a theme toggle that stays hidden until the script enables it', () => {
-    const button = page('/').querySelector('.sidebar button.theme-toggle');
+  it('has a sun/moon theme toggle in the footer, hidden until the script enables it', () => {
+    const doc = page('/');
+    const button = doc.querySelector('footer button.theme-toggle');
     expect(button).not.toBeNull();
     expect(button?.hasAttribute('hidden')).toBe(true);
     expect(button?.getAttribute('type')).toBe('button');
+    expect(button?.querySelector('svg.icon-sun')).not.toBeNull();
+    expect(button?.querySelector('svg.icon-moon')).not.toBeNull();
+    expect(button?.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2);
+    expect(doc.querySelector('.sidebar .theme-toggle')).toBeNull();
   });
 
   it('styles an explicit theme choice as well as the system setting', () => {

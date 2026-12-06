@@ -1,6 +1,7 @@
 ---
 import Sidebar from '../components/Sidebar.astro';
 import ThemeScript from '../components/ThemeScript.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { SITE } from '../lib/site';
 import '../styles/global.css';
 
@@ -37,8 +38,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <slot />
         </main>
         <footer>
-          <p>{SITE.footer}</p>
-          <p>© {SITE.since}–{new Date().getFullYear()} {SITE.title}</p>
+          <div>
+            <p>{SITE.footer}</p>
+            <p>© {SITE.since}–{new Date().getFullYear()} {SITE.title}</p>
+          </div>
+          <ThemeToggle />
         </footer>
       </div>
     </div>

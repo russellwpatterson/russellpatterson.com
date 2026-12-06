@@ -30,10 +30,12 @@
       const button = document.querySelector('.theme-toggle');
       if (!button) return;
 
+      // The icon is chosen in CSS; only the accessible name changes here.
       const label = () => {
         const next = (choice ?? system()) === 'dark' ? 'light' : 'dark';
-        button.textContent = next === 'dark' ? 'Dark mode' : 'Light mode';
-        button.setAttribute('aria-label', `Switch to ${next} mode`);
+        const text = `Switch to ${next} mode`;
+        button.setAttribute('aria-label', text);
+        button.setAttribute('title', text);
       };
 
       button.addEventListener('click', () => {
