@@ -1,0 +1,19 @@
+---
+interface Props {
+  categories: string[];
+}
+
+const { categories } = Astro.props;
+---
+
+{
+  categories.length > 0 && (
+    <ul class="chips" aria-label="Categories">
+      {categories.map((name) => (
+        <li>
+          <span class="chip">{name}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}

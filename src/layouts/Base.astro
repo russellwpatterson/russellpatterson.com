@@ -1,0 +1,44 @@
+---
+import Sidebar from '../components/Sidebar.astro';
+import { SITE } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** The nav href to mark as the current section. */
+  current?: string;
+}
+
+const { title, description = SITE.description, current } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/index.xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="frame">
+      <Sidebar current={current} />
+      <div class="content">
+        <main>
+          <slot />
+        </main>
+        <footer>
+          <p>{SITE.footer}</p>
+          <p>© {SITE.since}–{new Date().getFullYear()} {SITE.title}</p>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

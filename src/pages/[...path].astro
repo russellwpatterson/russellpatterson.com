@@ -1,17 +1,57 @@
 ---
 import { render } from 'astro:content';
-import { getPosts, postPath, type Post } from '../lib/posts';
+import CategoryChips from '../components/CategoryChips.astro';
+import Base from '../layouts/Base.astro';
+import { formatDate, getPosts, postPath, type Post } from '../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post) => ({
+  return posts.map((post, index) => ({
     params: { path: postPath(post).replace(/^\/|\/$/g, '') },
-    props: { post },
+    // Posts are newest first, so the newer neighbour comes before this one.
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
   }));
 }
 
-const { post } = Astro.props as { post: Post };
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 ---
-<h1>{post.data.title}</h1>
-<Content />
+
+<Base title={post.data.title} current="/">
+  <article>
+    <header class="post-header">
+      <h1>{post.data.title}</h1>
+      <div class="meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <CategoryChips categories={post.data.categories} />
+      </div>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+  {
+    (older || newer) && (
+      <nav class="post-nav" aria-label="Posts">
+        {older && (
+          <a rel="prev" href={postPath(older)}>
+            <span>← Older</span>
+            {older.data.title}
+          </a>
+        )}
+        {newer && (
+          <a rel="next" href={postPath(newer)}>
+            <span>Newer →</span>
+            {newer.data.title}
+          </a>
+        )}
+      </nav>
+    )
+  }
+</Base>

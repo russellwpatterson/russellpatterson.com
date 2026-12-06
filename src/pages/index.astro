@@ -1,7 +1,12 @@
 ---
+import Base from '../layouts/Base.astro';
 import { getPosts, postPath } from '../lib/posts';
+
 const posts = await getPosts();
 ---
-<ul>
-  {posts.map((post) => <li><a href={postPath(post)}>{post.data.title}</a></li>)}
-</ul>
+
+<Base current="/">
+  <ul>
+    {posts.map((post) => <li><a href={postPath(post)}>{post.data.title}</a></li>)}
+  </ul>
+</Base>
