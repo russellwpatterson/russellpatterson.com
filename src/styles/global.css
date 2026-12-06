@@ -433,3 +433,36 @@ a.chip:hover {
 .pager a[rel='next'] {
   text-align: right;
 }
+
+/* ---------- Category pages ---------- */
+
+.eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+}
+
+.plain-list {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plain-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.plain-list .count,
+.plain-list time {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.post-index time {
+  flex: none;
+  width: 9.5rem;
+}

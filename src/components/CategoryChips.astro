@@ -1,4 +1,6 @@
 ---
+import { categoryPath } from '../lib/categories';
+
 interface Props {
   categories: string[];
 }
@@ -11,7 +13,9 @@ const { categories } = Astro.props;
     <ul class="chips" aria-label="Categories">
       {categories.map((name) => (
         <li>
-          <span class="chip">{name}</span>
+          <a class="chip" href={categoryPath(name)}>
+            {name}
+          </a>
         </li>
       ))}
     </ul>

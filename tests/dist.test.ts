@@ -140,3 +140,28 @@ describe('blog list', () => {
   it('marks Blog as the current section on every list page', () =>
     expect(page('/page/2/').querySelector('.sidebar nav a[aria-current="page"]')?.getAttribute('href')).toBe('/'));
 });
+
+describe('categories', () => {
+  it('lists every category with its post count', () => {
+    const links = page('/categories/').querySelectorAll('main li');
+    const alarm = links.find((li) => li.querySelector('a')?.getAttribute('href') === '/categories/alarm-3/');
+    expect(alarm?.text).toContain('Alarm 3');
+    expect(alarm?.text).toContain('37');
+    expect(links).toHaveLength(15);
+  });
+
+  it('lists a category as dates and titles, without previews', () => {
+    const doc = page('/categories/alarm-3/');
+    expect(doc.querySelector('h1')?.text).toContain('Alarm 3');
+    expect(doc.querySelectorAll('main li')).toHaveLength(37);
+    expect(doc.querySelector('main li a')?.getAttribute('href')).toMatch(/^\/20\d\d\/\d\d\/.+\/$/);
+    expect(doc.querySelector('main li time')).not.toBeNull();
+    expect(doc.querySelector('.excerpt')).toBeNull();
+  });
+
+  it('links chips to their category pages', () => {
+    const chips = page(PART4).querySelectorAll('article a.chip');
+    expect(chips.map((chip) => chip.getAttribute('href'))).toEqual(['/categories/c/', '/categories/technical/']);
+    expect(page('/').querySelector('main article a.chip')?.getAttribute('href')).toBe('/categories/general/');
+  });
+});

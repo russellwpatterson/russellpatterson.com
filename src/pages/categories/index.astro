@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { categoryPath, groupByCategory } from '../../lib/categories';
+import { getPosts } from '../../lib/posts';
+
+const groups = [...groupByCategory(await getPosts())].sort(([a], [b]) => a.localeCompare(b));
+---
+
+<Base title="Categories" current="/">
+  <h1>Categories</h1>
+  <ul class="plain-list">
+    {
+      groups.map(([name, posts]) => (
+        <li>
+          <a href={categoryPath(name)}>{name}</a>
+          <span class="count">
+            {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
