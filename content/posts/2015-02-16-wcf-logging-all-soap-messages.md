@@ -86,11 +86,11 @@ Now we'll create a Behavior Extension that uses the behavior we created.
 
 Finally, we have to set up the behavior extension in the web.config so that the service uses it.
 
-1. Assuming that there is already an element in the <system.serviceModel><services>, change the appropriate element to have a behaviorConfiguration="LoggingBehavior".
+1. Assuming that there is already an element in the `<system.serviceModel><services>`, change the appropriate element to have a `behaviorConfiguration="LoggingBehavior"`.
 
-2. Still under <system.serviceModel>, add an element under <behaviorExtensions> with the name "loggingBehavior" and the type pointing to the full namespace of our LoggingBehaviorExtensionElement.
+2. Still under `<system.serviceModel>`, add an element under `<behaviorExtensions>` with the name "loggingBehavior" and the type pointing to the full namespace of our LoggingBehaviorExtensionElement.
 
-3. Again, still under <system.serviceModel>, add a  element under <behaviors>/<endpointBehaviors> with the name "LoggingBehavior" and an element within it called "loggingBehavior".
+3. Again, still under `<system.serviceModel>`, add a  element under `<behaviors>/<endpointBehaviors>` with the name "LoggingBehavior" and an element within it called "loggingBehavior".
 
 Here's the full XML that we're adding to the web.config:
  
