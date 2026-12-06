@@ -1,15 +1,13 @@
 baseurl = "/"
 title = "Russell Patterson"
 theme = "hugo-coder"
-languagecode = "en-us"
+locale = "en-us"
 defaultcontentlanguage = "en"
 
-paginate = 20
 canonifyurls = true
 
-pygmentsstyle = "bw"
-pygmentscodefences = true
-pygmentscodefencesguesssyntax = true
+[pagination]
+    pagerSize = 20
 
 [params]
     author = "Russell Patterson"
