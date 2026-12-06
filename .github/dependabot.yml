@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # GitHub Actions used by the build/deploy workflow
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  # The hugo-coder theme submodule
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: monthly
