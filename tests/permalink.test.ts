@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatDate } from '../src/lib/dates';
 import { assertUniquePermalinks, permalinkFor } from '../src/lib/permalink';
 
 describe('permalinkFor', () => {
@@ -15,4 +16,31 @@ describe('assertUniquePermalinks', () => {
     expect(() => assertUniquePermalinks([{ id: 'a', path: '/x/' }, { id: 'b', path: '/x/' }])).toThrow(/a.*b|b.*a/));
   it('accepts distinct paths', () =>
     expect(() => assertUniquePermalinks([{ id: 'a', path: '/x/' }, { id: 'b', path: '/y/' }])).not.toThrow());
+});
+
+describe('post paths that clash with the rest of the site', () => {
+  it('throws when a post takes the address of a page', () =>
+    expect(() =>
+      assertUniquePermalinks([{ id: 'page about', path: '/about/' }, { id: '2027-01-01-me', path: '/about/' }]),
+    ).toThrow(/page about.*2027-01-01-me/));
+
+  it.each(['/', '/categories/c/', '/posts/', '/posts/page/2/', '/page/3/', '/index.xml/'])(
+    'throws when a post is placed at the reserved address %s',
+    (path) => expect(() => assertUniquePermalinks([{ id: '2027-01-01-x', path }])).toThrow(/2027-01-01-x.*reserved/),
+  );
+});
+
+describe('dates', () => {
+  it('shows a date with a time in New York time', () => {
+    expect(formatDate(new Date('2018-04-01T23:00:33Z'))).toBe('April 1, 2018');
+    expect(formatDate(new Date('2009-01-01T03:00:00Z'))).toBe('December 31, 2008');
+  });
+
+  it('shows a date written without a time as that same day', () =>
+    expect(formatDate(new Date('2027-03-01'))).toBe('March 1, 2027'));
+
+  it('puts a post in the month its date is shown in', () => {
+    expect(permalinkFor('2027-03-01-x', new Date('2027-03-01'))).toBe('/2027/03/x/');
+    expect(permalinkFor('2027-03-01-x', new Date('2027-03-01T02:00:00Z'))).toBe('/2027/02/x/');
+  });
 });

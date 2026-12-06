@@ -1,6 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { assertUniquePermalinks, permalinkFor } from './permalink';
 
+export { formatDate } from './dates';
+
 export type Post = CollectionEntry<'posts'>;
 
 export function postPath(post: Post): string {
@@ -10,15 +12,10 @@ export function postPath(post: Post): string {
 /** Published posts, newest first. Drafts are visible only in dev. */
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
-  assertUniquePermalinks(posts.map((post) => ({ id: post.id, path: postPath(post) })));
+  const pages = await getCollection('pages');
+  assertUniquePermalinks([
+    ...pages.map((page) => ({ id: `page ${page.id}`, path: `/${page.id}/` })),
+    ...posts.map((post) => ({ id: post.id, path: postPath(post) })),
+  ]);
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-}
-
-const dateFormat = new Intl.DateTimeFormat('en-US', {
-  dateStyle: 'long',
-  timeZone: 'America/New_York',
-});
-
-export function formatDate(date: Date): string {
-  return dateFormat.format(date);
 }

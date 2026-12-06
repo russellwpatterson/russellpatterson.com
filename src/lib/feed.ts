@@ -5,6 +5,13 @@ import { makeExcerpt } from './excerpt';
 import { getPosts, postPath } from './posts';
 import { SITE } from './site';
 
+/** Text of an HTML fragment, including code, which the parser skips by default. */
+function plainText(html: string): string {
+  return parse(html, { blockTextElements: { script: true, style: true } })
+    .text.replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** The RSS feed of every post. Served at more than one address. */
 export async function buildFeed(context: APIContext): Promise<Response> {
   const posts = await getPosts();
@@ -16,7 +23,7 @@ export async function buildFeed(context: APIContext): Promise<Response> {
       title: post.data.title,
       pubDate: post.data.date,
       link: postPath(post),
-      description: parse(makeExcerpt(post.rendered?.html ?? '').html).text.replace(/\s+/g, ' ').trim(),
+      description: plainText(makeExcerpt(post.rendered?.html ?? '').html),
     })),
   });
 }

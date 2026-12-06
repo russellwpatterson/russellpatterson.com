@@ -1,2 +1,20 @@
 # Live addresses deliberately not carried over. One path per line.
+# The empty tags page:
 /tags/
+# Per-category RSS feeds (the main feed at /index.xml and /posts/index.xml stays):
+/categories/index.xml
+/categories/alarm-3/index.xml
+/categories/alarm-4/index.xml
+/categories/c/index.xml
+/categories/gaming/index.xml
+/categories/general/index.xml
+/categories/ios/index.xml
+/categories/music/index.xml
+/categories/pattern-of-the-week/index.xml
+/categories/ruby/index.xml
+/categories/sql-server/index.xml
+/categories/team-foundation-service/index.xml
+/categories/technical/index.xml
+/categories/things-i-work-on/index.xml
+/categories/tv/index.xml
+/categories/windows-communication-foundation/index.xml

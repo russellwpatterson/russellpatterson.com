@@ -1,30 +1,19 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { categoryPath, categorySlug } from '../src/lib/categories';
+import { assertUniqueCategorySlugs, categoryPath, categorySlug } from '../src/lib/categories';
+import { postsByCategory } from './posts';
 
-const POSTS_DIR = 'src/content/posts';
-
-/** Category names read straight from the posts' front matter. */
-function categoryNames(): string[] {
-  const names = new Set<string>();
-  for (const file of readdirSync(POSTS_DIR)) {
-    const frontMatter = readFileSync(join(POSTS_DIR, file), 'utf8').split('\n---\n')[0] ?? '';
-    const block = frontMatter.match(/^categories:\n((?:- .*\n?)*)/m)?.[1] ?? '';
-    for (const line of block.split('\n')) {
-      if (line.startsWith('- ')) names.add(line.slice(2).trim().replace(/^(['"])(.*)\1$/, '$2'));
-    }
-  }
-  return [...names];
-}
+const categoryNames = () => [...postsByCategory().keys()];
 
 const livePaths = readFileSync('tests/fixtures/live-urls.txt', 'utf8')
   .split('\n')
   .filter((path) => /^\/categories\/[^/]+\/$/.test(path));
 
 describe('category slugs', () => {
-  it('match the live site', () =>
-    expect(categoryNames().map(categoryPath).sort()).toEqual([...livePaths].sort()));
+  it('keep every category address the live site had', () => {
+    expect(livePaths.length).toBeGreaterThan(0);
+    expect(categoryNames().map(categoryPath)).toEqual(expect.arrayContaining(livePaths));
+  });
 
   it.each([
     ['Alarm 3', 'alarm-3'],
@@ -33,8 +22,12 @@ describe('category slugs', () => {
     ['  Mixed   Case & Symbols! ', 'mixed-case-symbols'],
   ])('%s becomes %s', (name, slug) => expect(categorySlug(name)).toBe(slug));
 
-  it('never gives two categories the same address', () => {
-    const paths = categoryNames().map(categoryPath);
-    expect(new Set(paths).size).toBe(paths.length);
-  });
+  it('accepts the categories in use today', () =>
+    expect(() => assertUniqueCategorySlugs(categoryNames())).not.toThrow());
+
+  it('refuses two categories that would share an address', () =>
+    expect(() => assertUniqueCategorySlugs(['C#', 'Ruby', 'C'])).toThrow(/"C#".*"C"|"C".*"C#"/));
+
+  it('refuses a category with nothing usable in its name', () =>
+    expect(() => assertUniqueCategorySlugs(['!!!'])).toThrow(/"!!!"/));
 });

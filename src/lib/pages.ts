@@ -17,10 +17,10 @@ export function pageSlice<T>(items: T[], page: number, pageSize: number = SITE.p
 /** Page size of the old Hugo site, whose paged addresses still redirect. */
 export const LEGACY_PAGE_SIZE = 20;
 
-/** Old page numbers that existed beyond page 1: 2..N. */
+/** Page numbers the old site served for a list: 1..N. It kept /page/1/ too. */
 export function legacyPageNumbers(itemCount: number): number[] {
   const total = pageCount(itemCount, LEGACY_PAGE_SIZE);
-  return Array.from({ length: total - 1 }, (_, index) => index + 2);
+  return Array.from({ length: total }, (_, index) => index + 1);
 }
 
 /** The new list page that starts with the same post as an old one. */

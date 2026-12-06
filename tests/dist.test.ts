@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { exists, htmlFiles, page, read } from './dist';
+import { postsByCategory, publishedPosts } from './posts';
 
 describe('post content', () => {
   it('the WCF post keeps its XML', () => {
@@ -13,7 +14,9 @@ describe('post content', () => {
 
 const PART4 = '/2018/04/new-in-c-7-0-part-4-expression-bodied-members/';
 const PART3 = '/2018/03/new-in-c-7-0-part-3-ref-returns/';
-const NEWEST = '/2020/02/site-updates/';
+const SITE_UPDATES = '/2020/02/site-updates/';
+const posts = publishedPosts();
+const newest = posts[0]!;
 const OLDEST = '/2008/06/alarm-3-5-1-released/';
 const PAGES = [
   { path: '/about/', title: 'About Me' },
@@ -32,12 +35,12 @@ describe('post page', () => {
 
   it('links to the neighbouring posts', () => {
     expect(doc.querySelector('a[rel="prev"]')?.getAttribute('href')).toBe(PART3);
-    expect(doc.querySelector('a[rel="next"]')?.getAttribute('href')).toBe(NEWEST);
+    expect(doc.querySelector('a[rel="next"]')?.getAttribute('href')).toBe(SITE_UPDATES);
   });
 
   it('has no next link on the newest post and no previous on the oldest', () => {
-    expect(page(NEWEST).querySelector('a[rel="next"]')).toBeNull();
-    expect(page(NEWEST).querySelector('a[rel="prev"]')).not.toBeNull();
+    expect(page(newest.path).querySelector('a[rel="next"]')).toBeNull();
+    expect(page(newest.path).querySelector('a[rel="prev"]')).not.toBeNull();
     expect(page(OLDEST).querySelector('a[rel="prev"]')).toBeNull();
     expect(page(OLDEST).querySelector('a[rel="next"]')).not.toBeNull();
   });
@@ -108,23 +111,25 @@ describe('site frame', () => {
 });
 
 describe('blog list', () => {
-  const postCount = readdirSync('src/content/posts').filter((name) => name.endsWith('.md')).length;
+  const postCount = posts.length;
   const pageCount = Math.ceil(postCount / 10);
   const listPath = (n: number) => (n === 1 ? '/' : `/page/${n}/`);
+  /** The list page a post's preview is on. */
+  const listPageOf = (path: string) => page(listPath(Math.floor(posts.findIndex((post) => post.path === path) / 10) + 1));
   const home = page('/');
   const last = page(listPath(pageCount));
-  const preview = (doc: ReturnType<typeof page>, title: string) =>
-    doc.querySelectorAll('main article').find((article) => article.querySelector('h2')?.text.trim() === title);
+  const preview = (doc: ReturnType<typeof page>, path: string) =>
+    doc.querySelectorAll('main article').find((article) => article.querySelector('h2 a')?.getAttribute('href') === path);
 
   it('shows ten posts on the homepage, newest first', () => {
     const articles = home.querySelectorAll('main article');
-    expect(articles).toHaveLength(10);
-    expect(articles[0]?.querySelector('h2')?.text.trim()).toBe('Site Updates');
+    expect(articles).toHaveLength(Math.min(10, postCount));
+    expect(articles[0]?.querySelector('h2')?.text.trim()).toBe(newest.title);
     const dates = articles.map((article) => article.querySelector('time')?.getAttribute('datetime') ?? '');
     expect(dates).toEqual([...dates].sort().reverse());
   });
 
-  it('splits every post across the list pages', () => {
+  it('splits every published post across the list pages', () => {
     expect(exists('/page/1/')).toBe(false);
     expect(exists(listPath(pageCount + 1))).toBe(false);
     let total = 0;
@@ -143,39 +148,43 @@ describe('blog list', () => {
   });
 
   it('shows a short post whole, without a Read more link', () => {
-    const article = preview(last, 'Alarm 3.5.1 Released');
+    const article = preview(listPageOf(OLDEST), OLDEST);
     expect(article?.text).toContain('Go get it!');
     expect(article?.querySelector('a.read-more')).toBeNull();
   });
 
   it('cuts a long post and links to the rest', () => {
-    const article = preview(home, 'Site Updates');
+    const article = preview(listPageOf(SITE_UPDATES), SITE_UPDATES);
     expect(article?.text).toContain('I wanted to spend a few minutes');
     expect(article?.text).not.toContain('Avery (8), Polly (8)');
-    expect(article?.querySelector('a.read-more')?.getAttribute('href')).toBe(NEWEST);
+    expect(article?.querySelector('a.read-more')?.getAttribute('href')).toBe(SITE_UPDATES);
     expect(article?.querySelector('a.read-more')?.text).toContain('Read more');
   });
 
-  it('links each preview title to its post', () =>
-    expect(preview(home, 'Site Updates')?.querySelector('h2 a')?.getAttribute('href')).toBe(NEWEST));
+  it('shows code in a preview as text, not markup', () => {
+    const article = preview(listPageOf(PART3), PART3);
+    expect(article?.querySelector('pre')?.text).toContain('private static string[] strings');
+  });
 
   it('marks Blog as the current section on every list page', () =>
     expect(page('/page/2/').querySelector('.sidebar nav a[aria-current="page"]')?.getAttribute('href')).toBe('/'));
 });
 
 describe('categories', () => {
+  const groups = postsByCategory();
+
   it('lists every category with its post count', () => {
-    const links = page('/categories/').querySelectorAll('main li');
-    const alarm = links.find((li) => li.querySelector('a')?.getAttribute('href') === '/categories/alarm-3/');
+    const items = page('/categories/').querySelectorAll('main li');
+    expect(items).toHaveLength(groups.size);
+    const alarm = items.find((li) => li.querySelector('a')?.getAttribute('href') === '/categories/alarm-3/');
     expect(alarm?.text).toContain('Alarm 3');
-    expect(alarm?.text).toContain('37');
-    expect(links).toHaveLength(15);
+    expect(alarm?.text).toContain(`${groups.get('Alarm 3')?.length} posts`);
   });
 
   it('lists a category as dates and titles, without previews', () => {
     const doc = page('/categories/alarm-3/');
     expect(doc.querySelector('h1')?.text).toContain('Alarm 3');
-    expect(doc.querySelectorAll('main li')).toHaveLength(37);
+    expect(doc.querySelectorAll('main li')).toHaveLength(groups.get('Alarm 3')?.length ?? -1);
     expect(doc.querySelector('main li a')?.getAttribute('href')).toMatch(/^\/20\d\d\/\d\d\/.+\/$/);
     expect(doc.querySelector('main li time')).not.toBeNull();
     expect(doc.querySelector('.excerpt')).toBeNull();
@@ -184,19 +193,18 @@ describe('categories', () => {
   it('links chips to their category pages', () => {
     const chips = page(PART4).querySelectorAll('article a.chip');
     expect(chips.map((chip) => chip.getAttribute('href'))).toEqual(['/categories/c/', '/categories/technical/']);
-    expect(page('/').querySelector('main article a.chip')?.getAttribute('href')).toBe('/categories/general/');
   });
 });
 
 describe('feeds, sitemap and redirects', () => {
-  const postCount = readdirSync('src/content/posts').filter((name) => name.endsWith('.md')).length;
+  const postCount = posts.length;
 
   it('serves the same feed at both addresses, one item per post', () => {
     const feed = read('/index.xml');
     expect(read('/posts/index.xml')).toBe(feed);
     expect(feed.startsWith('<?xml')).toBe(true);
     expect(feed.match(/<item>/g)).toHaveLength(postCount);
-    expect(feed.indexOf('Site Updates')).toBeLessThan(feed.indexOf('Alarm 3.5.1 Released'));
+    expect(feed.indexOf(SITE_UPDATES)).toBeLessThan(feed.indexOf(OLDEST));
   });
 
   it('keeps special characters in feed titles and absolute links', () => {
@@ -205,6 +213,12 @@ describe('feeds, sitemap and redirects', () => {
     expect(feed).toContain(`<link>https://russellpatterson.com${PART4}</link>`);
     expect(feed).toContain(`<guid isPermaLink="true">https://russellpatterson.com${PART4}</guid>`);
     expect(feed).not.toContain('<description></description>');
+  });
+
+  it('describes posts in the feed with text, not highlighter markup', () => {
+    const feed = read('/index.xml');
+    expect(feed).not.toContain('&lt;span');
+    expect(feed).not.toContain('class=&quot;');
   });
 
   it('lists every real page in the sitemap, and no redirects', () => {
@@ -219,9 +233,12 @@ describe('feeds, sitemap and redirects', () => {
 
   it.each([
     ['/posts/', '/'],
+    ['/posts/page/1/', '/'],
     ['/posts/page/2/', '/page/3/'],
     ['/posts/page/4/', '/page/7/'],
+    ['/categories/alarm-3/page/1/', '/categories/alarm-3/'],
     ['/categories/alarm-3/page/2/', '/categories/alarm-3/'],
+    ['/categories/tv/page/1/', '/categories/tv/'],
   ])('redirects %s to %s', (from, to) => {
     const doc = page(from);
     expect(doc.querySelector('meta[http-equiv="refresh"]')?.getAttribute('content')).toBe(`0; url=${to}`);
@@ -231,7 +248,6 @@ describe('feeds, sitemap and redirects', () => {
   });
 
   it('does not create redirects for old pages that never existed', () => {
-    expect(exists('/posts/page/1/')).toBe(false);
     expect(exists('/posts/page/5/')).toBe(false);
     expect(exists('/categories/technical/page/2/')).toBe(false);
   });
