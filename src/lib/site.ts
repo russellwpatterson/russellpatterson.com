@@ -4,6 +4,7 @@ export const SITE = {
   description: "Russell Patterson's personal website",
   url: 'https://russellpatterson.com',
   github: 'https://github.com/russellwpatterson/',
+  business: { label: 'Patterson Software', url: 'https://pattersonsoftware.com/' },
   footer: 'Not a strong bowler.',
   since: 2008,
   pageSize: 10,

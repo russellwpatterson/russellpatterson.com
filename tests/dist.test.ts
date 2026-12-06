@@ -72,6 +72,7 @@ describe('site frame', () => {
       ['About Me', '/about/'],
       ['Contact', '/contact/'],
       ['GitHub', 'https://github.com/russellwpatterson/'],
+      ['Patterson Software', 'https://pattersonsoftware.com/'],
     ]);
     const footer = doc.querySelector('footer')?.text ?? '';
     expect(footer).toContain('Not a strong bowler.');
