@@ -21,3 +21,5 @@
 # The Alarm installer moved to /downloads/alarm-latest.exe:
 /alarm/alarm-latest.exe
 /apps/alarm/alarm-latest.exe
+# Post removed: it announced a permanent installer address that no longer exists:
+/2009/12/support-download-links-old-alarm-updates/
